@@ -1,0 +1,27 @@
+version: 0.2
+
+env:
+  variables:
+    FUNCTION_NAME: "searchFunction"   # change if your function name differs
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.9
+    commands:
+      - echo "Installing dependencies…"
+      - pip install -r requirements.txt -t package
+  build:
+    commands:
+      - echo "Packaging Lambda…"
+      - cp lambda_function.py package/
+      - cd package
+      - zip -r9 ../function.zip .
+      - cd ..
+      - echo "Updating Lambda code…"
+      - aws lambda update-function-code --function-name $FUNCTION_NAME --zip-file fileb://function.zip
+      - echo "Updating Lambda environment…"
+      - aws lambda update-function-configuration --function-name $FUNCTION_NAME --environment "Variables={HOST=$HOST,REGION=$REGION,INDEX_NAME=$INDEX_NAME}"
+artifacts:
+  files:
+    - function.zip

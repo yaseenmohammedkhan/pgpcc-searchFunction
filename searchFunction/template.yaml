@@ -1,0 +1,22 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Search function (optional SAM template)
+
+Resources:
+  SearchFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: searchFunction
+      Runtime: python3.9
+      Handler: lambda_function.lambda_handler
+      Timeout: 30
+      MemorySize: 256
+      Role: arn:aws:iam::<YOUR-ACCOUNT-ID>:role/<YOUR-LAMBDA-ROLE>
+      Environment:
+        Variables:
+          HOST: https://your-domain.es.amazonaws.com
+          REGION: ap-south-1
+          INDEX_NAME: pgpcc-docs
+      Code:
+        ZipFile: |
+          def lambda_handler(event, context):
+              return {"statusCode": 200, "body": "placeholder"}
